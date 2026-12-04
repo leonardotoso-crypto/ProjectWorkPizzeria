@@ -1,0 +1,14 @@
+﻿namespace ProjectWorkPizzeria.Core.Entities;
+
+public class Ordine
+{
+    public int Id { get; set; }
+    public int Tavolo_Id { get; set; }
+    public int Coperti {  get; set; }
+    public DateTime Data_Ora { get; set; }
+    public string Stato { get; set; } = null!;
+    public decimal Totale { get; set; }
+
+    public Tavolo Tavolo { get; set; } = null!;
+    public ICollection<Riga_Ordine> RigheOrdine { get; set; } = [];
+}
