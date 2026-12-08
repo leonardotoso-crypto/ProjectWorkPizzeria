@@ -5,4 +5,6 @@ using System.Text;
 
 namespace ProjectWorkPizzeria.Core.Application.Ordine.Dtos;
 
-public record RigaOrdineIngredienteDto(int Id, string Name, TipoIngredienteOrdine Tipo, decimal Prezzo);
+public record RigaOrdineIngredienteDto(int Id, string Name, string Tipo, decimal Prezzo);
+
+public record RigaOrdineIngredienteCucinaDto(int Id, string Name, string Tipo);
