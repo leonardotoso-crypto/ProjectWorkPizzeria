@@ -5,9 +5,9 @@ using ProjectWorkPizzeria.Core.Context;
 
 namespace ProjectWorkPizzeria.Core.Application.Tavolo.Queries;
 
-public class ListTablesQuery : IRequest<List<TavoloDto>>
+public class ListTavoliQuery : IRequest<List<TavoloDto>>
 {
-    public class Handler : IRequestHandler<ListTablesQuery, List<TavoloDto>>
+    public class Handler : IRequestHandler<ListTavoliQuery, List<TavoloDto>>
     {
         private readonly IMainContext _context;
 
@@ -16,7 +16,7 @@ public class ListTablesQuery : IRequest<List<TavoloDto>>
             _context = context;
         }
 
-        public async Task<List<TavoloDto>> Handle (ListTablesQuery request, CancellationToken ct)
+        public async Task<List<TavoloDto>> Handle (ListTavoliQuery request, CancellationToken ct)
         {
             return await _context.Tavoli
                 .OrderBy(t => t.Numero)

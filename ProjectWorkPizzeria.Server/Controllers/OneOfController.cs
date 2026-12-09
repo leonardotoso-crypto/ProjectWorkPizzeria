@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using OneOf;
 
-namespace ProjectWork.Server.Controllers;
+namespace ProjectWorkPizzeria.Server.Controllers;
 
 /// <summary>
 /// Base class of every API controller. Route convention (openspec capability "api-routing",
@@ -156,9 +156,7 @@ public abstract class OneOfController : ControllerBase
 		return x switch
 		{
 			Core.Common.Results.InvalidResult i => BadRequest(i.Failures),
-			Core.Common.Results.UnauthorizedResult u => Unauthorized(u.Message),
 			Core.Common.Results.NotFoundResult n => NotFound(n.Message),
-			Core.Common.Results.ForbiddenResult _ => Forbid(),
 			_ => Problem(x?.ToString())
 		};
 	}
