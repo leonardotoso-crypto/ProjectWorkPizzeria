@@ -6,7 +6,7 @@ public class Ordine
     public int Tavolo_Id { get; set; }
     public int Coperti {  get; set; }
     public DateTime Data_Ora_Apertura { get; set; }
-    public DateTime Data_Ora_Chiusura { get; set; }
+    public DateTime? Data_Ora_Chiusura { get; set; }
     public string Stato { get; set; } = null!;
     public decimal Totale { get; set; }
 

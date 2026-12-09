@@ -10,7 +10,7 @@ public class Riga_Ordine
     public DateTime Data_Ora_Aggiunta { get; set; }
     public string Stato { get; set; } = null!;
     public decimal Prezzo_Unitario {  get; set; }
-    public string Note { get; set; } = null!;
+    public string? Note { get; set; }
 
     public Ordine Ordine { get; set; } = null!;
     public Articolo Articolo { get; set; } = null!;
