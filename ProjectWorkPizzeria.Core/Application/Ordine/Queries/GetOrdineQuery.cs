@@ -46,6 +46,7 @@ public class GetOrdineQuery : IRequest<OrdineDto>
                     r.Articolo_Id,
                     r.Prezzo_Unitario,
                     r.Note,
+                    r.Stato,
                     r.RigaOrdineIngredienti
                         .OrderBy(ro => ro.Tipo)
                         .ThenBy(ro => ro.Ingrediente.Nome)

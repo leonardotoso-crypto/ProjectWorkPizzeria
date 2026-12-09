@@ -30,6 +30,7 @@ public class ListOrdiniCucinaQuery : IRequest<List<OrdineCucinaDto>>
                     or.Id,
                     or.Tavolo.Numero,
                     or.RigheOrdine
+                        .Where(r => r.Stato == statoAperto) 
                         .OrderBy(r => r.Data_Ora_Aggiunta)
                         .Select(r => new RigaOrdineCucinaDto(
                             r.Id,
