@@ -1,17 +1,19 @@
-﻿using ProjectWorkPizzeria.Core.Application.Ingrediente.Dtos;
+﻿using Microsoft.EntityFrameworkCore;
+using OneOf;
+using ProjectWorkPizzeria.Core.Application.Ingrediente.Dtos;
 using ProjectWorkPizzeria.Core.Common;
+using ProjectWorkPizzeria.Core.Common.Results;
 using ProjectWorkPizzeria.Core.Context;
 using ProjectWorkPizzeria.Core.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace ProjectWorkPizzeria.Core.Application.Ingrediente.Queries;
 
-public class ListIngredientiDaRimuovereQuery : IRequest<List<IngredienteDaRimuovereDto>>
+public class ListIngredientiDaRimuovereQuery : IRequest<OneOf<List<IngredienteDaRimuovereDto>, NotFoundResult>>
 {
     public int ArticoloId { get; set; }
     public TipoIngrediente Tipo { get; set; }
 
-    public class Handler : IRequestHandler<ListIngredientiDaRimuovereQuery, List<IngredienteDaRimuovereDto>>
+    public class Handler : IRequestHandler<ListIngredientiDaRimuovereQuery, OneOf<List<IngredienteDaRimuovereDto>, NotFoundResult>>
     {
         private readonly IMainContext _context;
 
@@ -20,8 +22,16 @@ public class ListIngredientiDaRimuovereQuery : IRequest<List<IngredienteDaRimuov
             _context = context;
         }
 
-        public async Task<List<IngredienteDaRimuovereDto>> Handle(ListIngredientiDaRimuovereQuery request, CancellationToken ct)
+        public async Task<OneOf<List<IngredienteDaRimuovereDto>, NotFoundResult>> Handle(ListIngredientiDaRimuovereQuery request, CancellationToken ct)
         {
+            var articolo = await _context.Articoli
+                .FirstOrDefaultAsync(a => a.Id == request.ArticoloId, ct);
+
+            if (articolo == null)
+            {
+                return new NotFoundResult("articolo.notFound");
+            }
+
             return await _context.ArticoloIngredienti
                 .Where(a => a.Articolo_Id == request.ArticoloId && a.Ingrediente.Tipo == request.Tipo.ToString())
                 .OrderBy(a => a.Ingrediente.Nome)

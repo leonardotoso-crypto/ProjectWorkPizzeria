@@ -1,16 +1,18 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using OneOf;
 using ProjectWorkPizzeria.Core.Application.Ordine.Dtos;
 using ProjectWorkPizzeria.Core.Common;
+using ProjectWorkPizzeria.Core.Common.Results;
 using ProjectWorkPizzeria.Core.Context;
 using ProjectWorkPizzeria.Core.Enums;
 
 namespace ProjectWorkPizzeria.Core.Application.Ordine.Queries;
 
-public class GetOrdineQuery : IRequest<OrdineDto>
+public class GetOrdineQuery : IRequest<OneOf<OrdineDto, NotFoundResult, InvalidResult>>
 {
     public int TavoloId { get; set; }
 
-    public class Handler : IRequestHandler<GetOrdineQuery, OrdineDto>
+    public class Handler : IRequestHandler<GetOrdineQuery, OneOf<OrdineDto, NotFoundResult, InvalidResult>>
     {
         private readonly IMainContext _context;
 
@@ -19,23 +21,29 @@ public class GetOrdineQuery : IRequest<OrdineDto>
             _context = context;
         }
 
-        public async Task<OrdineDto> Handle(GetOrdineQuery request, CancellationToken ct)
+        public async Task<OneOf<OrdineDto, NotFoundResult, InvalidResult>> Handle(GetOrdineQuery request, CancellationToken ct)
         {
             var tavolo = await _context.Tavoli
                 .FirstOrDefaultAsync(t => t.Id == request.TavoloId, ct);
 
             if (tavolo == null)
             {
-                // errore
+                return new NotFoundResult("tavolo.notFound");
             }
 
             if (tavolo.Stato == StatoTavolo.Libero.ToString())
             {
-                // errore
+                return new InvalidResult("StatoTavolo", "Stato non valido.");
             }
 
             var ordine = await _context.Ordini
-                .FirstOrDefaultAsync(o => o.Tavolo_Id == request.TavoloId && (o.Stato == StatoOrdine.Aperto.ToString() || o.Stato == StatoOrdine.Completato.ToString()), ct);
+                .FirstOrDefaultAsync(o => o.Tavolo_Id == request.TavoloId && 
+                    (o.Stato == StatoOrdine.Aperto.ToString() || o.Stato == StatoOrdine.Completato.ToString()), ct);
+
+            if (ordine == null)
+            {
+                return new NotFoundResult("ordine.notFound");
+            }
 
             var rigaOrdine = await _context.RigheOrdine
                 .Where(r => r.Ordine_Id == ordine.Id)

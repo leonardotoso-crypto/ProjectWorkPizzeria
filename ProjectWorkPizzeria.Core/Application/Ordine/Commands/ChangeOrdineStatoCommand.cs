@@ -1,16 +1,18 @@
-﻿using ProjectWorkPizzeria.Core.Common;
+﻿using Microsoft.EntityFrameworkCore;
+using OneOf;
+using ProjectWorkPizzeria.Core.Common;
+using ProjectWorkPizzeria.Core.Common.Results;
 using ProjectWorkPizzeria.Core.Context;
 using ProjectWorkPizzeria.Core.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace ProjectWorkPizzeria.Core.Application.Ordine.Commands;
 
-public class ChangeOrdineStatoCommand : IRequest<bool>
+public class ChangeOrdineStatoCommand : IRequest<OneOf<bool, NotFoundResult, InvalidResult>>
 {
     public int OrdineId { get; set; }
     public StatoOrdine NewStato { get; set; }
 
-    public class Handler : IRequestHandler<ChangeOrdineStatoCommand, bool>
+    public class Handler : IRequestHandler<ChangeOrdineStatoCommand, OneOf<bool, NotFoundResult, InvalidResult>>
     {
         private readonly IMainContext _context;
 
@@ -19,7 +21,7 @@ public class ChangeOrdineStatoCommand : IRequest<bool>
             _context = context;
         }
 
-        public async Task<bool> Handle(ChangeOrdineStatoCommand request, CancellationToken ct)
+        public async Task<OneOf<bool, NotFoundResult, InvalidResult>> Handle(ChangeOrdineStatoCommand request, CancellationToken ct)
         {
             var ordine = await _context.Ordini
                 .Include(t => t.RigheOrdine)
@@ -27,17 +29,14 @@ public class ChangeOrdineStatoCommand : IRequest<bool>
 
             if (ordine == null)
             {
-                // errore
+                return new NotFoundResult("ordine.notFound");
             }
 
-            if (!Enum.IsDefined(request.NewStato))
+            if (!Enum.IsDefined(request.NewStato) || 
+                ordine.Stato == StatoOrdine.Annullato.ToString() || 
+                ordine.Stato == StatoOrdine.Pagato.ToString())
             {
-                // errore
-            }
-
-            if (ordine.Stato == StatoOrdine.Annullato.ToString() || ordine.Stato == StatoOrdine.Pagato.ToString())
-            {
-                // errore
+                return new InvalidResult("NewStato", "Stato non valido.");
             }
 
             ordine.Stato = request.NewStato.ToString();

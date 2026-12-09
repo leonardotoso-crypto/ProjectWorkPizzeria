@@ -3,17 +3,18 @@ using OneOf;
 using ProjectWorkPizzeria.Core.Application.Ordine.Dtos;
 using ProjectWorkPizzeria.Core.Application.RigaOrdine.Dtos;
 using ProjectWorkPizzeria.Core.Common;
+using ProjectWorkPizzeria.Core.Common.Results;
 using ProjectWorkPizzeria.Core.Context;
 using ProjectWorkPizzeria.Core.Enums;
 
 namespace ProjectWorkPizzeria.Core.Application.RigaOrdine.Commands;
 
-public class AddRigaOrdineChangeCommand : IRequest<OneOf<RicalcoloTotaleDto>>
+public class AddRigaOrdineChangeCommand : IRequest<OneOf<RicalcoloTotaleDto, NotFoundResult, InvalidResult>>
 {
     public int RigaOrdineId { get; set; }
     public string Nota { get; set; }
     public List<ModificheDto> Modifiche {  get; set; }
-    public class Handler : IRequestHandler<AddRigaOrdineChangeCommand, OneOf<RicalcoloTotaleDto>>
+    public class Handler : IRequestHandler<AddRigaOrdineChangeCommand, OneOf<RicalcoloTotaleDto, NotFoundResult, InvalidResult>>
     {
         private readonly IMainContext _context;
 
@@ -22,24 +23,45 @@ public class AddRigaOrdineChangeCommand : IRequest<OneOf<RicalcoloTotaleDto>>
             _context = context;
         }
 
-        public async Task<OneOf<RicalcoloTotaleDto>> Handle(AddRigaOrdineChangeCommand request, CancellationToken ct)
+        public async Task<OneOf<RicalcoloTotaleDto, NotFoundResult, InvalidResult>> Handle(AddRigaOrdineChangeCommand request, CancellationToken ct)
         {
             var rigaOrdine = await _context.RigheOrdine
                .FirstOrDefaultAsync(t => t.Id == request.RigaOrdineId, ct);
 
             if (rigaOrdine == null)
             {
-                // errore
+                return new NotFoundResult("rigaOrdine.notFound");
             }
 
-            if (rigaOrdine.Stato == StatoOrdine.Annullato.ToString() || rigaOrdine.Stato == StatoOrdine.Pagato.ToString() || rigaOrdine.Stato == StatoOrdine.Completato.ToString())
+            if (rigaOrdine.Stato == StatoOrdine.Annullato.ToString() || 
+                rigaOrdine.Stato == StatoOrdine.Pagato.ToString() || 
+                rigaOrdine.Stato == StatoOrdine.Completato.ToString())
             {
-                // errore
+                return new InvalidResult("RigaOrdineStato", "Stato non valido.");
             }
+
+            var ordine = await _context.Ordini
+                    .FirstOrDefaultAsync(o => o.Id == rigaOrdine.Ordine_Id, ct);
+
+            if (ordine == null)
+            {
+                return new NotFoundResult("ordine.notFound");
+            }
+
+            decimal newTotale = ordine.Totale;
 
             if ( request.Nota == null && request.Modifiche.Count < 1)
             {
-                // errore
+                var rigaOrdineDto1 = new RigaOrdineDto(
+                    rigaOrdine.Id,
+                    rigaOrdine.Articolo.Nome,
+                    rigaOrdine.Articolo_Id,
+                    rigaOrdine.Prezzo_Unitario,
+                    rigaOrdine.Note,
+                    rigaOrdine.Stato,
+                    []);
+
+                return new RicalcoloTotaleDto(newTotale, rigaOrdineDto1);
             }
 
             if (request.Nota != null)
@@ -50,11 +72,6 @@ public class AddRigaOrdineChangeCommand : IRequest<OneOf<RicalcoloTotaleDto>>
             }
 
             request.Modifiche = request.Modifiche.Distinct().ToList();
-
-            var ordine = await _context.Ordini
-                    .FirstOrDefaultAsync(o => o.Id == rigaOrdine.Ordine_Id, ct);
-
-            decimal newTotale = ordine.Totale;
 
             if (request.Modifiche.Count > 0)
             {
@@ -67,7 +84,7 @@ public class AddRigaOrdineChangeCommand : IRequest<OneOf<RicalcoloTotaleDto>>
 
                 if (ingredienti.Count != ids.Count)
                 {
-                    // errore
+                    return new NotFoundResult("ingredienti.notFound");
                 }
 
                 var newModifiche = new List<Entities.Riga_Ordine_Ingrediente>();
@@ -79,6 +96,11 @@ public class AddRigaOrdineChangeCommand : IRequest<OneOf<RicalcoloTotaleDto>>
                     if (mod.Tipo == TipoIngredienteOrdine.Aggiunta.ToString())
                     {
                         var ingrediente = ingredienti.FirstOrDefault(i => i.Id == mod.Id);
+                        if (ingrediente == null)
+                        {
+                            return new NotFoundResult("ingrediente.notFound");
+                        }
+
                         costo = ingrediente.Costo_Aggiunta;
                     }
 

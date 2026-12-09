@@ -1,16 +1,18 @@
-﻿using ProjectWorkPizzeria.Core.Common;
+﻿using Microsoft.EntityFrameworkCore;
+using OneOf;
+using ProjectWorkPizzeria.Core.Common;
+using ProjectWorkPizzeria.Core.Common.Results;
 using ProjectWorkPizzeria.Core.Context;
 using ProjectWorkPizzeria.Core.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace ProjectWorkPizzeria.Core.Application.Ordine.Commands;
 
-public class CreateOrdineCommand : IRequest<int>
+public class CreateOrdineCommand : IRequest<OneOf<int, NotFoundResult, InvalidResult>>
 {
     public int TavoloId { get; set; }
     public int NumOspiti { get; set; }
 
-    public class Handler : IRequestHandler<CreateOrdineCommand, int>
+    public class Handler : IRequestHandler<CreateOrdineCommand, OneOf<int, NotFoundResult, InvalidResult>>
     {
         private readonly IMainContext _context;
 
@@ -19,24 +21,24 @@ public class CreateOrdineCommand : IRequest<int>
             _context = context;
         }
 
-        public async Task<int> Handle(CreateOrdineCommand request, CancellationToken ct)
+        public async Task<OneOf<int, NotFoundResult, InvalidResult>> Handle(CreateOrdineCommand request, CancellationToken ct)
         {
             var tavolo = await _context.Tavoli
                 .FirstOrDefaultAsync(t => t.Id == request.TavoloId, ct);
 
             if (tavolo == null)
             {
-                // errore
+                return new NotFoundResult("tavolo.notFound");
             }
 
             if (tavolo.Stato == StatoTavolo.Occupato.ToString())
             {
-                // errore
+                return new InvalidResult("StatoTavolo", "Stato non valido.");
             }
 
             if (request.NumOspiti < 1)
             {
-                // errore
+                return new InvalidResult("NumeroOspiti", "Numero non valido.");
             }
 
             var ordine = new Entities.Ordine

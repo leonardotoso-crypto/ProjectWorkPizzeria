@@ -1,16 +1,19 @@
-﻿using ProjectWorkPizzeria.Core.Common;
+﻿using Microsoft.EntityFrameworkCore;
+using OneOf;
+using ProjectWorkPizzeria.Core.Application.RigaOrdine.Dtos;
+using ProjectWorkPizzeria.Core.Common;
+using ProjectWorkPizzeria.Core.Common.Results;
 using ProjectWorkPizzeria.Core.Context;
 using ProjectWorkPizzeria.Core.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace ProjectWorkPizzeria.Core.Application.RigaOrdine.Commands;
 
-public class AddRigheOrdineCommand : IRequest<bool>
+public class AddRigheOrdineCommand : IRequest<OneOf<bool, NotFoundResult, InvalidResult, NoContentResult>>
 {
     public int OrdineId { get; set; }
     public List<int> ArticoliId { get; set; } = null!;
 
-    public class Handler : IRequestHandler<AddRigheOrdineCommand, bool>
+    public class Handler : IRequestHandler<AddRigheOrdineCommand, OneOf<bool, NotFoundResult, InvalidResult, NoContentResult>>
     {
         private readonly IMainContext _context;
 
@@ -19,24 +22,24 @@ public class AddRigheOrdineCommand : IRequest<bool>
             _context = context;
         }
 
-        public async Task<bool> Handle(AddRigheOrdineCommand request, CancellationToken ct)
+        public async Task<OneOf<bool, NotFoundResult, InvalidResult, NoContentResult>> Handle(AddRigheOrdineCommand request, CancellationToken ct)
         {
             var ordine = await _context.Ordini
                 .FirstOrDefaultAsync(t => t.Id == request.OrdineId, ct);
 
             if (ordine == null)
             {
-                // errore
+                return new NotFoundResult("ordine.notFound");
             }
 
             if (ordine.Stato == StatoOrdine.Annullato.ToString() || ordine.Stato == StatoOrdine.Pagato.ToString())
             {
-                // errore
+                return new InvalidResult("OrdineStato", "Stato non valido.");
             }
 
             if (request.ArticoliId.Count < 1)
             {
-                // errore
+                return new NoContentResult("Articoli.Empty");
             }
 
             var articoli = await _context.Articoli
@@ -45,7 +48,7 @@ public class AddRigheOrdineCommand : IRequest<bool>
 
             if (articoli.Count != request.ArticoliId.Count)
             {
-                // errore
+                return new NotFoundResult("articoli.notFound");
             }
 
             var righe = new List<Entities.Riga_Ordine>();

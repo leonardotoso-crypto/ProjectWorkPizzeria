@@ -27,12 +27,12 @@ public class DeleteRigaOrdineCommand : IRequest<OneOf<NoContentResult, NotFoundR
 
             if (rigaOrdine == null)
             {
-                // errore
+                return new NotFoundResult("rigaOrdine.notFound");
             }
 
             if (rigaOrdine.Stato == StatoOrdine.Annullato.ToString() || rigaOrdine.Stato == StatoOrdine.Pagato.ToString() || rigaOrdine.Stato == StatoOrdine.Completato.ToString())
             {
-                // errore
+                return new InvalidResult("RigaOrdineStato", "Stato non valido.");
             }
 
             _context.RigheOrdine.Remove(rigaOrdine);
