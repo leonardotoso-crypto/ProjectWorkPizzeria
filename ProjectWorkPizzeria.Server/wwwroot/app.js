@@ -288,7 +288,7 @@ async function changeOrderStatus(ordineId, newStato) {
 }
 
 $("pay-order").onclick = async () => {
-  if (!order?.id || !confirm("Confermi il pagamento e la chiusura del tavolo?")) return;
+  if (!order?.id ) return;
   try {
     await changeOrderStatus(order.id, STATO_ORDINE.Pagato);
     order = null;
@@ -299,7 +299,7 @@ $("pay-order").onclick = async () => {
 };
 
 $("cancel-order").onclick = async () => {
-  if (!order?.id || !confirm("Vuoi davvero annullare questo ordine?")) return;
+  if (!order?.id) return;
   try {
     await changeOrderStatus(order.id, STATO_ORDINE.Annullato);
     order = null;
@@ -613,7 +613,7 @@ document.addEventListener("click", async event => {
   // Elimina riga ordine
   if (d.deleteRiga !== undefined) {
     const rigaId = Number(d.deleteRiga);
-    if (!rigaId || !confirm("Eliminare questo prodotto dall'ordine?")) return;
+    if (!rigaId) return;
     try {
       await api(`/righe-ordine/${rigaId}`, { method: "DELETE" });
       await refreshCurrentOrder();
