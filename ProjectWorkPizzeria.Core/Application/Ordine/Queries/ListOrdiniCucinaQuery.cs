@@ -24,7 +24,7 @@ public class ListOrdiniCucinaQuery : IRequest<List<OrdineCucinaDto>>
             return await _context.Ordini
                 .AsNoTracking()
                 .AsSplitQuery()
-                .Where(or => or.Stato == statoAperto)
+                .Where(or => or.Pronto_Per_Cucina == true)
                 .OrderBy(or => or.Data_Ora_Apertura)
                 .Select(or => new OrdineCucinaDto(
                     or.Id,

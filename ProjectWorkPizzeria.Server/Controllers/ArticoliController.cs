@@ -6,7 +6,7 @@ using ProjectWorkPizzeria.Core.Enums;
 
 namespace ProjectWorkPizzeria.Server.Controllers;
 
-public class ArticoliController : ControllerBase
+public class ArticoliController : OneOfController
 {
     /// Restituisce la lista delle pizze filtrate per sottotipo (enum passato da query string o percorso).
     [HttpGet("articoli/pizze")]

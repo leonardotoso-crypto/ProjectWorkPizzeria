@@ -69,4 +69,20 @@ public class OrdiniController : OneOfController
         var result = await handler.Handle(new ListOrdiniCucinaQuery(), ct);
         return Ok(result);
     }
+
+    /// Imposta l'Ordine con l'Id nel percorso come pronto per la cucina (Pronto_Per_Cucina = true).
+    /// Risponde 404 quando l'Ordine non esiste, 400 in caso di richiesta non valida.
+    [HttpPut("ordini/{id:int}/pronto-per-cucina")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(bool))]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult> SetProntoPerCucina(
+        int id,
+        [FromServices] IRequestHandler<SetOrdineProntoPerCucinaCommand, OneOf<bool, Core.Common.Results.NotFoundResult, Core.Common.Results.InvalidResult>> handler,
+        CancellationToken ct = default)
+    {
+        var command = new SetOrdineProntoPerCucinaCommand { OrdineId = id };
+        var result = await handler.Handle(command, ct);
+        return Match(result, success => Ok(success));
+    }
 }

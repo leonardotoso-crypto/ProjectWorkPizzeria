@@ -5,7 +5,7 @@ using ProjectWorkPizzeria.Core.Common;
 
 namespace ProjectWorkPizzeria.Server.Controllers;
 
-public class TavoliController : ControllerBase
+public class TavoliController : OneOfController
 {
     /// Ritorna la lista di tutti i tavoli ordinata per numero di tavolo
     [HttpGet("tavoli")]

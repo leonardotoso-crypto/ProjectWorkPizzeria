@@ -12,8 +12,8 @@ namespace ProjectWorkPizzeria.Core.Application.RigaOrdine.Commands;
 public class AddRigaOrdineChangeCommand : IRequest<OneOf<RicalcoloTotaleDto, NotFoundResult, InvalidResult>>
 {
     public int RigaOrdineId { get; set; }
-    public string Nota { get; set; }
-    public List<ModificheDto> Modifiche {  get; set; }
+    public string? Nota { get; set; }
+    public List<ModificheDto>? Modifiche {  get; set; }
     public class Handler : IRequestHandler<AddRigaOrdineChangeCommand, OneOf<RicalcoloTotaleDto, NotFoundResult, InvalidResult>>
     {
         private readonly IMainContext _context;

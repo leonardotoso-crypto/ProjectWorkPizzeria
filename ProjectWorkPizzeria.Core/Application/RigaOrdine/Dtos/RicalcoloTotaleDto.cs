@@ -5,4 +5,4 @@ using System.Text;
 
 namespace ProjectWorkPizzeria.Core.Application.RigaOrdine.Dtos;
 
-public record RicalcoloTotaleDto(decimal newTotale, RigaOrdineDto);
+public record RicalcoloTotaleDto(decimal newTotale, RigaOrdineDto Riga);

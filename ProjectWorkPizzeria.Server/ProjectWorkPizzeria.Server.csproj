@@ -18,7 +18,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ProjectWorkPizzeria.Core\ProjectWorkPizzeria.Core.csproj" />
-    <ProjectReference Include="..\ProjectWorkPizzeria.Infrastricture\ProjectWorkPizzeria.Infrastricture.csproj" />
+    <ProjectReference Include="..\ProjectWorkPizzeria.Infrastricture\ProjectWorkPizzeria.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\" />
   </ItemGroup>
 
 </Project>

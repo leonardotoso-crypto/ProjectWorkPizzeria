@@ -41,9 +41,24 @@ public class ChangeOrdineStatoCommand : IRequest<OneOf<bool, NotFoundResult, Inv
 
             ordine.Stato = request.NewStato.ToString();
 
+            if (request.NewStato != StatoOrdine.Aperto)
+            {
+                ordine.Pronto_Per_Cucina = false;
+            }
+
             if (request.NewStato == StatoOrdine.Pagato || request.NewStato == StatoOrdine.Annullato)
             {
                 ordine.Data_Ora_Chiusura = DateTime.Now;
+
+                var tavolo = await _context.Tavoli
+                    .FirstOrDefaultAsync(t => t.Id == ordine.Tavolo_Id, ct);
+
+                if (tavolo == null)
+                {
+                    return new NotFoundResult("tavolo.notFound");
+                }
+
+                tavolo.Stato = StatoTavolo.Libero.ToString();
             }
 
             foreach (var riga in ordine.RigheOrdine)

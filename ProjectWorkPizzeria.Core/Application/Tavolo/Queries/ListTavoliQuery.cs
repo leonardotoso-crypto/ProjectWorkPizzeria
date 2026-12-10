@@ -2,6 +2,7 @@
 using ProjectWorkPizzeria.Core.Application.Tavolo.Dtos;
 using ProjectWorkPizzeria.Core.Common;
 using ProjectWorkPizzeria.Core.Context;
+using ProjectWorkPizzeria.Core.Enums;
 
 namespace ProjectWorkPizzeria.Core.Application.Tavolo.Queries;
 
@@ -24,7 +25,11 @@ public class ListTavoliQuery : IRequest<List<TavoloDto>>
                     t.Id,
                     t.Numero,
                     t.Posti,
-                    t.Stato
+                    t.Stato,
+                    t.Ordini
+                        .Where(o => o.Stato == StatoOrdine.Aperto.ToString() || o.Stato == StatoOrdine.Completato.ToString())
+                        .Select(o => o.Coperti)
+                        .FirstOrDefault()
                     ))
                 .ToListAsync(ct);
         }

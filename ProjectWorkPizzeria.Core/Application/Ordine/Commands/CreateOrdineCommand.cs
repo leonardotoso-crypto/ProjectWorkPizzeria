@@ -47,10 +47,13 @@ public class CreateOrdineCommand : IRequest<OneOf<int, NotFoundResult, InvalidRe
                 Coperti = request.NumOspiti,
                 Data_Ora_Apertura = DateTime.Now,
                 Stato = StatoOrdine.Aperto.ToString(),
-                Totale = 0.00M
+                Totale = 0.00M,
+                Pronto_Per_Cucina = false
             };
 
             _context.Ordini.Add(ordine);
+
+            tavolo.Stato = StatoTavolo.Occupato.ToString();
             await _context.SaveChangesAsync(ct);
 
             return ordine.Id;

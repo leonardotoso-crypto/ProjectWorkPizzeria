@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FORNO · Pizzeria &amp; cucina</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <!-- 1. Ingresso -->
+    <section id="ingresso" class="screen home" aria-label="Menu iniziale">
+      <button class="primary" data-go="sala">Gestione sala</button>
+      <button class="green" data-go="cucina">Gestione cucina</button>
+    </section>
+
+    <!-- 2. Sala -->
+    <section id="sala" class="screen" hidden>
+      <header class="head">
+        <div>
+          <p class="brand">FORNO</p>
+          <h1 tabindex="-1">Table plan</h1>
+          <p class="muted">Pizzeria &amp; cucina</p>
+        </div>
+        <div class="service">
+          <strong>Dinner service</strong>
+          <small>Friday, 12 June · 19:42</small>
+          <button data-go="ingresso">Menu iniziale</button>
+        </div>
+      </header>
+      <div id="stats" class="stats" aria-label="Stato della sala"></div>
+      <div class="floor" aria-label="Pianta dei tavoli">
+        <header class="floor-top">
+          <span>WINDOW</span><strong>KITCHEN &amp; PASS</strong><span>WINDOW</span>
+        </header>
+        <div id="tables" class="tables"></div>
+        <footer class="floor-bottom">
+          <span>MAIN ROOM</span><strong>ENTRANCE</strong>
+          <span class="legend">🟢 Available<br>🔴 Occupied</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- 3. Riepilogo ordini -->
+    <section id="comanda" class="screen" hidden>
+      <button data-go="sala">‹ Tutti i tavoli</button>
+      <header class="head order-head">
+        <div>
+          <p class="brand">FORNO</p>
+          <h1 tabindex="-1">Riepilogo ordini</h1>
+          <p id="table-info"></p>
+        </div>
+        <div class="order-status-actions">
+          <button id="pay-order" class="green" type="button">Segna Pagato</button>
+          <button id="cancel-order" class="primary" type="button">Annulla ordine</button>
+        </div>
+      </header>
+      <div class="split">
+        <h2 class="eyebrow">Prodotti ordinati</h2>
+        <span id="line-count" class="muted"></span>
+      </div>
+      <div id="order-items"></div>
+      <footer class="order-actions">
+        <div class="split"><span>Totale comanda</span><strong id="total"></strong></div>
+        <div class="actions">
+          <button id="open-menu">Prendi ordine</button>
+          <button id="send" class="primary">Invia comanda</button>
+        </div>
+        <p class="muted">Controlla le modifiche prima di inviare in cucina.</p>
+      </footer>
+    </section>
+
+    <!-- 4. Cucina -->
+    <section id="cucina" class="screen kitchen" hidden>
+      <header class="head">
+        <div><p class="brand">FORNO</p><h1 tabindex="-1">Gestione cucina</h1></div>
+        <button data-go="ingresso">Menu iniziale</button>
+      </header>
+      <div class="split">
+        <h2 class="eyebrow">Ordini inviati</h2>
+        <span id="pending" role="status"></span>
+      </div>
+      <div id="tickets" class="tickets"></div>
+    </section>
+  </main>
+
+  <!-- Popup 1. Coperti -->
+  <dialog id="coperti" aria-labelledby="covers-title">
+    <p class="brand">NUOVO TAVOLO</p>
+    <h2 id="covers-title">Quante persone?</h2>
+    <p>Tavolo <strong id="cover-table"></strong></p>
+    <p class="muted">Seleziona il numero di persone sedute.</p>
+    <div class="counter">
+      <button id="less" aria-label="Diminuisci coperti">−</button>
+      <div><output id="cover-count" aria-live="polite"></output><small>persone</small></div>
+      <button id="more" aria-label="Aumenta coperti">+</button>
+    </div>
+    <div class="actions">
+      <button data-close>Annulla</button>
+      <button id="confirm" class="primary">Conferma e apri comanda</button>
+    </div>
+  </dialog>
+
+  <!-- Popup 2. Menu -->
+  <dialog id="menu" aria-labelledby="menu-title">
+    <header class="split">
+      <div><p class="brand">AGGIUNGI ALLA COMANDA</p><h2 id="menu-title">Prendi ordine</h2></div>
+      <button data-close aria-label="Chiudi menu">×</button>
+    </header>
+    <div id="menu-cats" class="chips" role="group" aria-label="Categoria prodotti"></div>
+    <div id="menu-filters" class="chips" role="group" aria-label="Tipo di pizza"></div>
+    <p id="menu-count" class="muted" role="status"></p>
+    <div id="products" class="product-list"></div>
+    <button id="confirm-menu" class="primary wide">Riepilogo ordine</button>
+  </dialog>
+
+  <!-- Popup 3. Modifiche prodotto -->
+  <dialog id="modifiche" aria-labelledby="mod-title">
+    <header class="split">
+      <div><p class="brand">MODIFICA PRODOTTO</p><h2 id="mod-title"></h2></div>
+      <button data-close aria-label="Chiudi modifiche">×</button>
+    </header>
+    <textarea id="mod-note" class="mod-note-input" rows="3" placeholder="Scrivi una nota libera (es. ben cotta, senza olio)..." aria-label="Nota libera per la cucina"></textarea>
+    <div id="mod-summary" class="mod-summary" aria-live="polite"></div>
+    <div id="mod-modes" class="chips" role="group" aria-label="Tipo di modifica"></div>
+    <div id="mod-types" class="chips" role="group" aria-label="Tipologia ingrediente"></div>
+    <div id="mod-list" class="product-list"></div>
+    <button id="save" class="primary wide">Salva modifica</button>
+  </dialog>
+</body>
+</html>

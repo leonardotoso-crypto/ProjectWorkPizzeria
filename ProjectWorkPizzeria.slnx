@@ -1,6 +1,5 @@
 <Solution>
   <Project Path="ProjectWorkPizzeria.Core/ProjectWorkPizzeria.Core.csproj" />
-  <Project Path="ProjectWorkPizzeria.Infrastricture/ProjectWorkPizzeria.Infrastricture.csproj" />
+  <Project Path="ProjectWorkPizzeria.Infrastricture/ProjectWorkPizzeria.Infrastructure.csproj" />
   <Project Path="ProjectWorkPizzeria.Server/ProjectWorkPizzeria.Server.csproj" />
-  <Project Path="ProjectWorkPizzeria/ProjectWorkPizzeria.csproj" />
 </Solution>

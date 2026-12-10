@@ -42,31 +42,32 @@ public class AddRigheOrdineCommand : IRequest<OneOf<bool, NotFoundResult, Invali
                 return new NoContentResult("Articoli.Empty");
             }
 
-            var articoli = await _context.Articoli
-                .Where(a => request.ArticoliId.Contains(a.Id))
-                .ToListAsync(ct);
+            var distinctIds = request.ArticoliId.Distinct().ToList();
 
-            if (articoli.Count != request.ArticoliId.Count)
+            var articoliMap = await _context.Articoli
+                .Where(a => distinctIds.Contains(a.Id))
+                .ToDictionaryAsync(a => a.Id, ct);
+
+            if (articoliMap.Count != distinctIds.Count)
             {
                 return new NotFoundResult("articoli.notFound");
             }
 
             var righe = new List<Entities.Riga_Ordine>();
 
-            foreach (var a in articoli)
+            foreach (var articoloId in request.ArticoliId)
             {
-                var riga = new Entities.Riga_Ordine
+                var a = articoliMap[articoloId];
+                righe.Add(new Entities.Riga_Ordine
                 {
                     Ordine_Id = request.OrdineId,
                     Articolo_Id = a.Id,
                     Data_Ora_Aggiunta = DateTime.Now,
                     Stato = StatoOrdine.Aperto.ToString(),
                     Prezzo_Unitario = a.Prezzo_Base
-                };
-
-                righe.Add(riga);
+                });
             }
-            
+
             _context.RigheOrdine.AddRange(righe);
             await _context.SaveChangesAsync(ct);
 
