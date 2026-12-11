@@ -52,6 +52,7 @@ public class GetOrdineQuery : IRequest<OneOf<OrdineDto, NotFoundResult, InvalidR
                     r.Id,
                     r.Articolo.Nome,
                     r.Articolo_Id,
+                    r.Articolo.Tipo,
                     r.Prezzo_Unitario,
                     r.Note,
                     r.Stato,

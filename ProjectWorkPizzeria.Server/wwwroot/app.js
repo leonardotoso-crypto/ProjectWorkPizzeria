@@ -41,7 +41,6 @@ const INGREDIENT_TYPES = [
   { label: "Carni", value: "Carne" }
 ];
 
-// Verifica che i valori corrispondano agli enum C# StatoOrdine e TipoIngredienteOrdine
 const STATO_ORDINE = {
   Aperto: 0,
   Completato: 1,
@@ -88,7 +87,7 @@ function note(item) {
   const parts = [
     ...(item.note ? [item.note] : []),
     ...item.aggiunte.map(a => `+ ${a.nome}`),
-    ...item.rimozioni.map(r => `Senza ${r.nome.toLowerCase()}`)
+    ...item.rimozioni.map(r => `- ${r.nome.toLowerCase()}`)
   ];
   return parts.length ? parts.join(", ") : "Nessuna modifica";
 }
@@ -106,6 +105,7 @@ function mapOrdineDtoToState(dto, tableId) {
                 rigaId: r.id,
                 productId: r.idArticolo,
                 nome: r.nomeArticolo,
+                tipoArticolo: r.tipoArticolo,
                 prezzoBase: r.prezzo,
                 stato: r.stato,
                 note: r.nota || "",
@@ -467,20 +467,38 @@ function renderModifiers() {
 }
 
 async function openEdit(i) {
-  editIndex = i;
-  const item = order.items[i];
-  const p = productsById.get(item.productId);
-  $("mod-title").textContent = p ? p.nome : (item.nome || "Prodotto");
-  $("mod-note").value = item.note || "";
+    editIndex = i;
+    const item = order.items[i];
+    const p = productsById.get(item.productId);
+    $("mod-title").textContent = p ? p.nome : (item.nome || "Prodotto");
+    $("mod-note").value = item.note || "";
 
-  draftAggiunte = [...item.aggiunte];
-  draftRimozioni = [...item.rimozioni];
-  modMode = "aggiunte";
-  modType = INGREDIENT_TYPES[0].value;
+    console.log("DEBUG openEdit -> item:", item, "p:", p);
 
-  renderModifiers();
-  $("modifiche").showModal();
-  await loadModifiers();
+    const isBevanda = item.tipoArticolo === "Bevanda"
+        || item.tipoArticolo === 1
+        || p?.cat === "Bevande";
+
+    $("mod-summary").hidden = isBevanda;
+    $("mod-modes").hidden = isBevanda;
+    $("mod-types").hidden = isBevanda;
+    $("mod-list").hidden = isBevanda;
+
+    if (isBevanda) {
+        draftAggiunte = [];
+        draftRimozioni = [];
+        $("modifiche").showModal();
+        return;
+    }
+
+    draftAggiunte = [...item.aggiunte];
+    draftRimozioni = [...item.rimozioni];
+    modMode = "aggiunte";
+    modType = INGREDIENT_TYPES[0].value;
+
+    renderModifiers();
+    $("modifiche").showModal();
+    await loadModifiers();
 }
 
 $("save").onclick = async () => {
@@ -587,7 +605,6 @@ document.addEventListener("click", async event => {
     return;
   }
 
-  // Click su un tavolo (Libero -> popup coperti | Occupato -> carica ordine dal server)
     if (d.tableId) {
         activeTable = tables.find(t => t.id === Number(d.tableId));
         if (!activeTable) return;
@@ -607,10 +624,8 @@ document.addEventListener("click", async event => {
         return;
     }
 
-  // Modifica riga ordine
   if (d.edit !== undefined) return openEdit(Number(d.edit));
 
-  // Elimina riga ordine
   if (d.deleteRiga !== undefined) {
     const rigaId = Number(d.deleteRiga);
     if (!rigaId) return;
@@ -623,7 +638,6 @@ document.addEventListener("click", async event => {
     return;
   }
 
-  // Filtri Menu
   if (d.cat || d.filter) {
     if (d.cat) {
       category = d.cat;
@@ -639,7 +653,6 @@ document.addEventListener("click", async event => {
     return;
   }
 
-  // Aggiunta articolo alla lista temporanea del menu
   if (d.addId !== undefined) {
     if (order.items.length + pendingArticoliIds.length < limit) {
       pendingArticoliIds.push(Number(d.addId));
@@ -650,7 +663,6 @@ document.addEventListener("click", async event => {
     return;
   }
 
-  // Tab e filtri Modifiche
   if (d.modMode) {
     modMode = d.modMode;
     renderModifiers();
@@ -693,7 +705,6 @@ document.addEventListener("click", async event => {
     return;
   }
 
-  // Cucina: selezione comanda e cambio stato
   if (d.ticket) {
     selectedTicket = Number(d.ticket);
     renderKitchen();
